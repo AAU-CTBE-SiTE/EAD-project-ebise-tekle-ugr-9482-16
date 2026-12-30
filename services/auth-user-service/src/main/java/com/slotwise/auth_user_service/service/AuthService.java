@@ -3,6 +3,7 @@ package com.slotwise.auth_user_service.service;
 import com.slotwise.auth_user_service.dto.RegisterRequest;
 import com.slotwise.auth_user_service.dto.RegisterResponse;
 import com.slotwise.auth_user_service.entity.User;
+import com.slotwise.auth_user_service.exception.DuplicateEmailException;
 import com.slotwise.auth_user_service.repository.UserRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -27,7 +28,7 @@ public class AuthService {
         String normalizedEmail = request.email().trim().toLowerCase();
 
         if (userRepository.existsByEmail(normalizedEmail)) {
-            throw new IllegalArgumentException(
+            throw new DuplicateEmailException(
                     "An account with this email already exists"
             );
         }

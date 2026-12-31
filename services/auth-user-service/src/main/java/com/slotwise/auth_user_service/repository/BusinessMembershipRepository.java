@@ -12,23 +12,21 @@ public interface BusinessMembershipRepository
         extends JpaRepository<BusinessMembership, UUID> {
 
     List<BusinessMembership> findAllByUser_IdAndStatus(
-            UUID userId,
-            MembershipStatus status
-    );
+            UUID userId, MembershipStatus status);
 
     List<BusinessMembership> findAllByBusiness_IdAndStatus(
-            UUID businessId,
-            MembershipStatus status
-    );
+            UUID businessId, MembershipStatus status);
+
+    List<BusinessMembership> findAllByBusiness_IdOrderByCreatedAtAsc(UUID businessId);
 
     Optional<BusinessMembership> findByBusiness_IdAndUser_Id(
-            UUID businessId,
-            UUID userId
-    );
+            UUID businessId, UUID userId);
 
     boolean existsByBusiness_IdAndUser_IdAndStatus(
+            UUID businessId, UUID userId, MembershipStatus status);
+
+    long countByBusiness_IdAndRoleAndStatus(
             UUID businessId,
-            UUID userId,
-            MembershipStatus status
-    );
+            com.slotwise.auth_user_service.entity.BusinessRole role,
+            MembershipStatus status);
 }

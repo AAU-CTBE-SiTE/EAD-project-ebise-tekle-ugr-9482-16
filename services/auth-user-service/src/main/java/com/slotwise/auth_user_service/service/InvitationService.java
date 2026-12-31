@@ -7,6 +7,9 @@ import com.slotwise.auth_user_service.repository.*;
 
 import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
+import org.springframework.mail.MailException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -15,20 +18,27 @@ import java.util.UUID;
 @Service
 public class InvitationService {
 
+    private static final Logger log =
+            LoggerFactory.getLogger(InvitationService.class);
+
     private final InvitationRepository invitationRepository;
     private final BusinessRepository businessRepository;
     private final BusinessMembershipRepository membershipRepository;
     private final UserRepository userRepository;
+    private final InvitationEmailService emailService;
 
     public InvitationService(
             InvitationRepository invitationRepository,
             BusinessRepository businessRepository,
             BusinessMembershipRepository membershipRepository,
-            UserRepository userRepository) {
+            UserRepository userRepository,
+            InvitationEmailService emailService) {
+
         this.invitationRepository = invitationRepository;
         this.businessRepository = businessRepository;
         this.membershipRepository = membershipRepository;
         this.userRepository = userRepository;
+        this.emailService = emailService;
     }
 
     @Transactional
@@ -86,6 +96,21 @@ public class InvitationService {
         invitation.setExpiresAt(LocalDateTime.now().plusDays(7));
 
         invitation = invitationRepository.save(invitation);
+
+        try {
+            emailService.sendInvitation(
+                    invitation.getEmail(),
+                    invitation.getBusiness().getName(),
+                    invitation.getRole().name(),
+                    invitation.getExpiresAt()
+            );
+        } catch (MailException exception) {
+            log.error(
+                    "Invitation saved, but email delivery failed for {}",
+                    invitation.getEmail(),
+                    exception
+            );
+        }
 
         return toResponse(invitation);
     }
@@ -178,7 +203,22 @@ public class InvitationService {
         invitation.setStatus(InvitationStatus.PENDING);
         invitation.setExpiresAt(LocalDateTime.now().plusDays(7));
 
-        invitationRepository.save(invitation);
+        invitation = invitationRepository.save(invitation);
+
+        try {
+            emailService.sendInvitation(
+                    invitation.getEmail(),
+                    invitation.getBusiness().getName(),
+                    invitation.getRole().name(),
+                    invitation.getExpiresAt()
+            );
+        } catch (MailException exception) {
+            log.error(
+                    "Invitation resent, but email delivery failed for {}",
+                    invitation.getEmail(),
+                    exception
+            );
+        }
 
         return toResponse(invitation);
     }

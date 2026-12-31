@@ -105,4 +105,11 @@ public class BusinessMembership {
     public LocalDateTime getUpdatedAt() {
         return updatedAt;
     }
+    public void setBusiness(Business business) {
+        this.business = business;
+    }
+
+    public void setUser(User user) {
+        this.user = user;
+    }
 }
